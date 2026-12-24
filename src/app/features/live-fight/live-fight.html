@@ -1,0 +1,158 @@
+<div class="page-heading">
+  <div>
+    <div class="eyebrow"><span class="tiny-line"></span> CENTRAL DE COMBATE</div>
+    <h1>Decisões em tempo real<span>.</span></h1>
+    <p>Cada golpe conta. Acompanhe a luta e prepare seu próximo movimento.</p>
+  </div>
+  <span class="live-badge">
+    <span class="status-dot"></span>
+    {{ store.running() ? 'AO VIVO' : 'PAUSADO' }}
+  </span>
+</div>
+
+<section class="fight-toolbar panel">
+  <div class="round-indicator">
+    <span>ROUND</span>
+    <strong>{{ store.round() }}<small> / 3</small></strong>
+  </div>
+  <div class="fight-clock">{{ store.formatTime(store.seconds()) }}</div>
+  <div class="fight-position">
+    <div>
+      <span>POSIÇÃO ATUAL</span>
+      <strong>{{ store.position() }}</strong>
+    </div>
+  </div>
+  <div class="playback-controls">
+    <button
+      type="button"
+      class="play-button"
+      [attr.aria-label]="store.running() ? 'Pausar luta' : 'Continuar luta'"
+      (click)="store.running.set(!store.running())"
+    >
+      {{ store.running() ? '❚❚' : '▶' }}
+    </button>
+    <div class="speed-buttons">
+      @for (sp of speeds; track sp) {
+        <button
+          type="button"
+          [class.active]="store.speed() === sp"
+          [attr.aria-pressed]="store.speed() === sp"
+          (click)="store.speed.set(sp)"
+        >
+          {{ sp }}x
+        </button>
+      }
+    </div>
+  </div>
+</section>
+
+<div class="live-grid">
+  @for (i of [0, 1]; track i) {
+    <section class="live-fighter panel" [class]="'corner-' + i + ' side-' + i">
+      <span class="eyebrow">CORNER {{ i === 0 ? 'VERMELHO' : 'AZUL' }}</span>
+      <div class="fighter-avatar" [class]="'corner-' + i">
+        <span class="avatar-ring"></span>
+        <span class="avatar-ring second"></span>
+        <span class="avatar-initials">{{ store.pair()[i].initials }}</span>
+      </div>
+      <h2>{{ store.pair()[i].name }}</h2>
+      <p>{{ store.pair()[i].style }}</p>
+
+      <div class="stat-bar">
+        <div>
+          <span>Stamina</span>
+          <strong>{{ round(store.stats()[i].stamina) }} / 100</strong>
+        </div>
+        <div class="bar-track">
+          <span
+            class="bar-fill"
+            [class]="barColor(store.stats()[i].stamina)"
+            [style.width.%]="store.stats()[i].stamina"
+          ></span>
+        </div>
+      </div>
+
+      <h4 class="damage-title">DANO POR REGIÃO</h4>
+      @for (region of damageRegions(); track region; let j = $index) {
+        <div class="stat-bar">
+          <div>
+            <span>{{ region }}</span>
+            <strong>{{ round(store.stats()[i].damage[j] ?? 0) }}%</strong>
+          </div>
+          <div class="bar-track">
+            <span
+              class="bar-fill critical"
+              [style.width.%]="store.stats()[i].damage[j] ?? 0"
+            ></span>
+          </div>
+        </div>
+      }
+
+      <div class="fight-counters">
+        <div>
+          <strong>{{ store.stats()[i].strikes }}</strong>
+          <span>Golpes sig.</span>
+        </div>
+        @if (store.rules() === 'MMA') {
+          <div>
+            <strong>{{ store.stats()[i].takedowns }}</strong>
+            <span>Quedas</span>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  <section class="live-center panel">
+    <div class="momentum">
+      <div>
+        <span>MOMENTUM DA LUTA</span>
+        <strong>{{ momentumLabel() }}</strong>
+      </div>
+      <div class="momentum-track">
+        <span [style.width.%]="momentumPercent()"></span>
+        <i></i>
+      </div>
+      <div class="momentum-labels">
+        <span>{{ store.pair()[0].initials }}</span>
+        <span>{{ store.pair()[1].initials }}</span>
+      </div>
+    </div>
+
+    <div class="panel-title">
+      <div><h2>Play-by-play</h2></div>
+      <span class="subtle-label">ROUND {{ store.round() }}</span>
+    </div>
+
+    <div class="fight-log" aria-label="Eventos da luta">
+      @if (store.logs().length === 0) {
+        <div class="log-start">
+          <h3>O gongo soou.</h3>
+          <p>Os lutadores se encontram no centro.<br />A sua estratégia está em jogo.</p>
+        </div>
+      } @else {
+        @for (log of store.logs(); track $index) {
+          <div class="log-event" [class]="'corner-' + log.corner" [class.important]="log.important">
+            <span class="log-time">R{{ log.round }}<br />{{ log.time }}</span>
+            <span class="event-dot"></span>
+            <div>
+              @if (log.important) {
+                <span class="event-tag">MOMENTO IMPORTANTE</span>
+              }
+              <p>{{ log.text }}</p>
+            </div>
+          </div>
+        }
+      }
+    </div>
+
+    <div class="log-footer">Simulação ilustrativa com dados locais</div>
+  </section>
+</div>
+
+<div class="live-bottom">
+  <span>As instruções podem ser ajustadas no intervalo.</span>
+  <button type="button" class="secondary-button" (click)="store.finishRound()">
+    Encerrar round ›
+  </button>
+</div>

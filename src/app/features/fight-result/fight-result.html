@@ -1,0 +1,70 @@
+<div class="page-heading">
+  <div>
+    <div class="eyebrow"><span class="tiny-line"></span> FIM DE COMBATE</div>
+    <h1>A estratégia escreveu a história<span>.</span></h1>
+    <p>Confira o resultado e a análise do confronto.</p>
+  </div>
+  <span class="format-badge"><strong>Resultado final</strong></span>
+</div>
+
+<section class="winner-card panel" [class]="'corner-' + store.winner()">
+  <span class="eyebrow">VENCEDOR DO COMBATE</span>
+  <div class="fighter-avatar" [class]="'corner-' + store.winner()">
+    <span class="avatar-ring"></span>
+    <span class="avatar-ring second"></span>
+    <span class="avatar-initials">{{ store.pair()[store.winner()].initials }}</span>
+  </div>
+  <h2>{{ store.pair()[store.winner()].name }}</h2>
+  <span class="victory-method">Decisão por pontos</span>
+  <p>3 rounds de estratégia, resistência e precisão.</p>
+  <div class="winner-score">{{ store.totalA() }} <span>–</span> {{ store.totalB() }}</div>
+</section>
+
+<section class="scorecard panel">
+  <div class="panel-title">
+    <div><h2>Cartões dos juízes</h2></div>
+    <span class="subtle-label">PONTUAÇÃO ESTIMADA</span>
+  </div>
+  <div class="judges-grid">
+    @for (judge of judges; track judge) {
+      <div class="judge">
+        <h3>JUIZ {{ judge }}</h3>
+        <div class="judge-names">
+          <span>{{ store.pair()[0].initials }}</span>
+          <span>{{ store.pair()[1].initials }}</span>
+        </div>
+        @for (score of store.scores(); track $index; let i = $index) {
+          <div class="judge-row">
+            <strong>{{ score[0] }}</strong>
+            <span>Round {{ i + 1 }}</span>
+            <strong>{{ score[1] }}</strong>
+          </div>
+        }
+        <div class="judge-row total">
+          <strong>{{ store.totalA() }}</strong>
+          <span>TOTAL</span>
+          <strong>{{ store.totalB() }}</strong>
+        </div>
+      </div>
+    }
+  </div>
+</section>
+
+<div class="result-summary panel">
+  <h3>Números do combate</h3>
+  <div>
+    <span>Golpes significativos</span>
+    <strong>{{ store.stats()[0].strikes }} <span> / </span> {{ store.stats()[1].strikes }}</strong>
+  </div>
+  @if (store.rules() === 'MMA') {
+    <div>
+      <span>Quedas</span>
+      <strong>{{ store.stats()[0].takedowns }} <span> / </span> {{ store.stats()[1].takedowns }}</strong>
+    </div>
+  }
+</div>
+
+<div class="action-row">
+  <button type="button" class="secondary-button" (click)="store.goDraft()">Novo Draft</button>
+  <button type="button" class="primary-button" (click)="revenge()">Revanche →</button>
+</div>

@@ -1,0 +1,94 @@
+@if (store.cornerBreak()) {
+  <div class="corner-backdrop" role="dialog" aria-modal="true" aria-labelledby="corner-title">
+    <div class="corner-dialog panel">
+      <div class="eyebrow"><span class="tiny-line"></span> HORA DE AJUSTAR</div>
+      <h2 id="corner-title">De volta ao corner.</h2>
+      <p>Round {{ store.round() }} encerrado. Recupere o fôlego e ajuste a estratégia.</p>
+
+      <div class="break-summary">
+        <div>
+          <span>PLACAR ESTIMADO</span>
+          <strong>{{ store.scores().at(-1)?.join(' – ') ?? '0 – 0' }}</strong>
+        </div>
+        @for (fighter of store.pair(); track fighter.id; let i = $index) {
+          <div>
+            <span>{{ fighter.initials }} · ROUND {{ store.round() }}</span>
+            <strong>
+              {{ store.stats()[i].strikes - (store.roundStart()[i]?.strikes ?? 0) }}
+              <small>golpes</small>
+              @if (store.rules() === 'MMA') {
+                · {{ store.stats()[i].takedowns - (store.roundStart()[i]?.takedowns ?? 0) }}
+                <small>quedas</small>
+              }
+            </strong>
+            <p>Stamina: −{{ staminaDelta(i === 0 ? 0 : 1) }}%</p>
+          </div>
+        }
+      </div>
+
+      <div class="plans-grid">
+        @for (fighter of store.pair(); track fighter.id; let i = $index) {
+          <section class="plan-card panel" [class]="'corner-' + i">
+            <div class="plan-fighter">
+              <div>
+                <span class="eyebrow">CORNER {{ i === 0 ? 'VERMELHO' : 'AZUL' }}</span>
+                <h3>{{ fighter.name }}</h3>
+              </div>
+            </div>
+
+            <div class="plan-field">
+              <label>Ritmo</label>
+              <div class="plan-options">
+                @for (pace of paces; track pace) {
+                  <button
+                    type="button"
+                    [class.chosen]="store.plans()[i].pace === pace"
+                    (click)="store.updatePlan(i === 0 ? 0 : 1, { pace })"
+                  >
+                    {{ pace }}
+                  </button>
+                }
+              </div>
+            </div>
+
+            <div class="plan-field">
+              <label>Foco</label>
+              <div class="plan-options">
+                @for (focus of focusOptions(); track focus) {
+                  <button
+                    type="button"
+                    [class.chosen]="store.plans()[i].focus === focus"
+                    (click)="store.updatePlan(i === 0 ? 0 : 1, { focus })"
+                  >
+                    {{ focus }}
+                  </button>
+                }
+              </div>
+            </div>
+
+            <div class="plan-field">
+              <label>Postura</label>
+              <div class="plan-options">
+                @for (stance of stances; track stance) {
+                  <button
+                    type="button"
+                    [class.chosen]="store.plans()[i].stance === stance"
+                    (click)="store.updatePlan(i === 0 ? 0 : 1, { stance })"
+                  >
+                    {{ stance }}
+                  </button>
+                }
+              </div>
+            </div>
+          </section>
+        }
+      </div>
+
+      <div class="corner-recovery">Recuperação de +12 pontos de stamina entre rounds.</div>
+
+      <button type="button" class="primary-button" (click)="store.nextRound()">
+        Iniciar Próximo Round →
+      </button>
+    </div>
+  </div>
+}

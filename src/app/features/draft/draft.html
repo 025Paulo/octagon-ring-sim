@@ -1,0 +1,132 @@
+<div class="page-heading">
+  <div>
+    <div class="eyebrow"><span class="tiny-line"></span> PREPARAÇÃO DE COMBATE</div>
+    <h1>O confronto começa aqui<span>.</span></h1>
+    <p>Escolha seus lutadores. Analise o matchup. Encontre a vantagem.</p>
+  </div>
+  <div class="format-badge">
+    <div>
+      <strong>{{ store.rules() === 'MMA' ? 'Regras de MMA' : 'Regras de Boxe' }}</strong>
+      <span>3 rounds <span>·</span> {{ store.rules() === 'MMA' ? '5' : '3' }} minutos</span>
+    </div>
+  </div>
+</div>
+
+<div class="matchup-cards">
+  @for (fighter of store.pair(); track fighter.id; let i = $index) {
+    <article class="selected-fighter" [class]="'corner-' + i">
+      <div class="corner-heading">
+        <span class="dot"></span>
+        CORNER {{ i === 0 ? 'VERMELHO' : 'AZUL' }}
+        <span class="selected-label">✓ SELECIONADO</span>
+      </div>
+      <div class="fighter-main">
+        <div class="fighter-avatar" [class]="'corner-' + i">
+          <span class="avatar-ring"></span>
+          <span class="avatar-ring second"></span>
+          <span class="avatar-initials">{{ fighter.initials }}</span>
+          <span class="avatar-label">{{ fighter.style.toUpperCase() }}</span>
+        </div>
+        <div class="fighter-info">
+          <div class="fighter-nickname">“{{ fighter.nickname }}”</div>
+          <h2>{{ fighter.name }}</h2>
+          <div class="fighter-meta">
+            {{ fighter.flag }} {{ fighter.country }} <span>·</span> {{ fighter.age }} anos
+          </div>
+          <div class="record-line">
+            <span>{{ fighter.style }}</span>
+            <strong>{{ fighter.record }}</strong>
+            <span class="muted">V–D–E</span>
+          </div>
+        </div>
+        <div class="overall">
+          <span>GERAL</span>
+          <strong>{{ avg(fighter) }}</strong>
+        </div>
+      </div>
+    </article>
+  }
+  <div class="versus"><span>VS</span></div>
+</div>
+
+<section class="roster-section">
+  <div class="roster-header">
+    <div class="section-label">
+      <div>
+        <h2>Scouting de lutadores</h2>
+        <span class="count-badge">{{ store.filteredFighters().length }}</span>
+      </div>
+    </div>
+    <div class="roster-tools">
+      <div class="search-field">
+        <input
+          aria-label="Buscar lutador"
+          placeholder="Buscar lutador..."
+          [value]="store.query()"
+          (input)="store.query.set($any($event.target).value)"
+        />
+      </div>
+      <select
+        aria-label="Filtrar por estilo"
+        class="style-select"
+        [value]="store.styleFilter()"
+        (change)="store.styleFilter.set($any($event.target).value)"
+      >
+        @for (st of styles; track st) {
+          <option [value]="st">{{ st }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <div class="roster-selection">
+    <span>Selecionar para:</span>
+    <button
+      type="button"
+      class="corner-select red"
+      [class.active]="store.activeCorner() === 0"
+      (click)="store.activeCorner.set(0)"
+    >
+      <span class="dot"></span> Corner vermelho
+    </button>
+    <button
+      type="button"
+      class="corner-select blue"
+      [class.active]="store.activeCorner() === 1"
+      (click)="store.activeCorner.set(1)"
+    >
+      <span class="dot"></span> Corner azul
+    </button>
+  </div>
+
+  <div class="roster-grid">
+    @for (f of store.filteredFighters(); track f.id) {
+      <button
+        type="button"
+        class="roster-card"
+        [class.selected]="store.selected().includes(f.id)"
+        (click)="store.selectFighter(f.id)"
+      >
+        <strong class="roster-name">{{ f.name }}</strong>
+        <div class="roster-style">{{ f.style }}</div>
+        <div class="roster-card-bottom">
+          <span>{{ f.flag }} {{ f.record }}</span>
+          <span>{{ avg(f) }} GERAL</span>
+        </div>
+      </button>
+    }
+  </div>
+</section>
+
+<div class="draft-action panel">
+  <div class="draft-ready">
+    <div class="ready-icon">✓</div>
+    <div>
+      <strong>Confronto definido</strong>
+      <p>{{ store.pair()[0].name }} <span>vs.</span> {{ store.pair()[1].name }}</p>
+    </div>
+  </div>
+  <button type="button" class="primary-button" (click)="store.stage.set('plan')">
+    Definir GamePlan →
+  </button>
+</div>
