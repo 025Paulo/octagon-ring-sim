@@ -15,11 +15,14 @@
     <span class="avatar-initials">{{ store.pair()[store.winner()].initials }}</span>
   </div>
   <h2>{{ store.pair()[store.winner()].name }}</h2>
-  <span class="victory-method">Decisão por pontos</span>
-  <p>3 rounds de estratégia, resistência e precisão.</p>
-  <div class="winner-score">{{ store.totalA() }} <span>–</span> {{ store.totalB() }}</div>
+  <span class="victory-method">{{ store.method() }}</span>
+  <p>Estratégia, resistência e precisão.</p>
+  @if (!store.finish()) {
+    <div class="winner-score">{{ store.totalA() }} <span>–</span> {{ store.totalB() }}</div>
+  }
 </section>
 
+@if (!store.finish()) {
 <section class="scorecard panel">
   <div class="panel-title">
     <div><h2>Cartões dos juízes</h2></div>
@@ -49,6 +52,7 @@
     }
   </div>
 </section>
+}
 
 <div class="result-summary panel">
   <h3>Números do combate</h3>

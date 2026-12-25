@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { LiveFight } from './live-fight';
+import { LiveFightComponent } from './live-fight';
 
-describe('LiveFight', () => {
-  let component: LiveFight;
-  let fixture: ComponentFixture<LiveFight>;
+describe('LiveFightComponent', () => {
+  let component: LiveFightComponent;
+  let fixture: ComponentFixture<LiveFightComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LiveFight],
+      imports: [LiveFightComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(LiveFight);
+    fixture = TestBed.createComponent(LiveFightComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

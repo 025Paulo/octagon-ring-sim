@@ -5,8 +5,12 @@ import {
   fighters,
   freshStats,
   normalizePlan,
+  roundDelta,
+  standing,
   roundScore,
   type Fighter,
+  type FightState,
+  type Finish,
   type FightStats,
   type Plan,
   type Rules,
@@ -44,6 +48,8 @@ export class FightSessionStore {
   readonly tick = signal(0);
   readonly logs = signal<FightLog[]>([]);
   readonly position = signal('Em pé');
+  readonly fightState = signal<FightState>(standing());
+  readonly finish = signal<Finish | null>(null);
   readonly cornerBreak = signal(false);
   readonly scores = signal<number[][]>([]);
   readonly helpOpen = signal(false);
@@ -65,7 +71,20 @@ export class FightSessionStore {
 
   readonly totalA = computed(() => this.scores().reduce((sum, s) => sum + (s[0] ?? 0), 0));
   readonly totalB = computed(() => this.scores().reduce((sum, s) => sum + (s[1] ?? 0), 0));
-  readonly winner = computed<0 | 1>(() => (this.totalA() >= this.totalB() ? 0 : 1));
+  // interrupção vale mais que os cartões; empate nos pontos é decidido pelos golpes
+  readonly winner = computed<0 | 1>(() => {
+    const finish = this.finish();
+    if (finish) return finish.winner;
+    if (this.totalA() !== this.totalB()) return this.totalA() > this.totalB() ? 0 : 1;
+    const [a, b] = this.stats();
+    return a.strikes >= b.strikes ? 0 : 1;
+  });
+
+  readonly method = computed(() => {
+    const finish = this.finish();
+    if (finish) return `${finish.method} no round ${this.round()}`;
+    return this.totalA() === this.totalB() ? 'Desempate por golpes' : 'Decisão por pontos';
+  });
 
   constructor() {
     effect(() => {
@@ -123,6 +142,8 @@ export class FightSessionStore {
     this.logs.set([]);
     this.scores.set([]);
     this.position.set('Em pé');
+    this.fightState.set(standing());
+    this.finish.set(null);
     this.cornerBreak.set(false);
     this.speed.set(1);
     this.running.set(false);
@@ -146,16 +167,8 @@ export class FightSessionStore {
     const curStats = this.stats();
     const startStats = this.roundStart();
     const rStats: [FightStats, FightStats] = [
-      {
-        ...curStats[0],
-        strikes: curStats[0].strikes - startStats[0].strikes,
-        takedowns: curStats[0].takedowns - startStats[0].takedowns,
-      },
-      {
-        ...curStats[1],
-        strikes: curStats[1].strikes - startStats[1].strikes,
-        takedowns: curStats[1].takedowns - startStats[1].takedowns,
-      },
+      roundDelta(curStats[0], startStats[0]),
+      roundDelta(curStats[1], startStats[1]),
     ];
     this.scores.update((prev) => [...prev, roundScore(rStats[0], rStats[1])]);
 
@@ -177,6 +190,8 @@ export class FightSessionStore {
       { ...cur[1], stamina: Math.min(100, cur[1].stamina + 12) },
     ]);
     this.round.update((r) => r + 1);
+    this.fightState.set(standing());
+    this.position.set('Em pé');
     this.seconds.set(this.rules() === 'MMA' ? 300 : 180);
     this.cornerBreak.set(false);
     this.running.set(true);
@@ -196,11 +211,12 @@ export class FightSessionStore {
       this.pair(),
       this.plans(),
       this.rules(),
-      nextTick,
+      this.fightState(),
     );
 
     const nextSec = sec - 5;
-    this.stats.set(next.stats as [FightStats, FightStats]);
+    this.stats.set(next.stats);
+    this.fightState.set(next.state);
     this.tick.set(nextTick);
     this.seconds.set(nextSec);
     this.position.set(next.event.position);
@@ -214,6 +230,12 @@ export class FightSessionStore {
         ...prev,
       ].slice(0, 80),
     );
+
+    if (next.finish) {
+      this.finish.set(next.finish);
+      this.running.set(false);
+      this.stage.set('result');
+    }
   }
 
   formatTime(sec: number): string {

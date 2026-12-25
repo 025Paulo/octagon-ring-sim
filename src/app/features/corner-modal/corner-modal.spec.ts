@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CornerModal } from './corner-modal';
+import { CornerModalComponent } from './corner-modal';
 
-describe('CornerModal', () => {
-  let component: CornerModal;
-  let fixture: ComponentFixture<CornerModal>;
+describe('CornerModalComponent', () => {
+  let component: CornerModalComponent;
+  let fixture: ComponentFixture<CornerModalComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CornerModal],
+      imports: [CornerModalComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(CornerModal);
+    fixture = TestBed.createComponent(CornerModalComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
